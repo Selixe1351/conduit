@@ -104,7 +104,7 @@ class Store<R : Any, T : R>(
             val after = toDocument(value)
             require(after["_id"] == before["_id"]) { "update must not change the _id" }
 
-            val unchanged = Document("\$expr", Document("\$eq", listOf("\$\$ROOT", Document("\$literal", before))))
+            val unchanged = Filters.and(before.map { (field, value) -> Filters.eq(field, value) })
             if (documents.replaceOne(unchanged, after).matchedCount == 1L) {
                 changed(listOf(before, after))
                 return value
